@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đối Thoại Với Thượng Đế - Đồ Họa Tương Tác</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth; /* Enable smooth scrolling */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+            color: #1a202c; /* Dark gray text */
+        }
+        .main-container {
+            display: flex;
+            max-width: 1400px; /* Increased width for sidebar */
+            margin: 2rem auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden; /* Prevent shadow clipping */
+        }
+        .sidebar {
+            width: 250px; /* Fixed width sidebar */
+            background-color: #e0f2fe; /* Light sky blue */
+            padding: 1.5rem;
+            border-right: 1px solid #cbd5e1; /* Light gray border */
+            position: sticky; /* Keep sidebar visible */
+            top: 0;
+            height: 100vh; /* Full viewport height */
+            overflow-y: auto; /* Allow scrolling if content overflows */
+        }
+        .sidebar h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0c4a6e; /* Darker blue */
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #93c5fd;
+            padding-bottom: 0.5rem;
+        }
+        .sidebar a {
+            display: block;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            color: #1e3a8a; /* Deep blue */
+            font-weight: 600;
+            border-radius: 6px;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #bae6fd; /* Slightly darker sky blue */
+        }
+        .content-area {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto; /* Allow content area to scroll independently */
+             max-height: 100vh; /* Prevent content area from exceeding viewport height */
+        }
+        .volume-section {
+            margin-bottom: 2.5rem;
+            padding-top: 1rem; /* Add padding for anchor links */
+        }
+        .volume-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            border-bottom: 2px solid #93c5fd;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .node {
+            cursor: pointer;
+            background-color: #f0f9ff; /* Very light sky blue */
+            border: 1px solid #e0f2fe; /* Lighter sky blue border */
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .node:hover {
+            background-color: #e0f2fe; /* Light sky blue on hover */
+            border-color: #bae6fd;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+        }
+        .node-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0c4a6e; /* Darker blue for title */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .node-content {
+            display: none; /* Initially hidden */
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed #cbd5e1; /* Light gray dashed separator */
+            color: #4a5568; /* Medium gray text */
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .node-content ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        .node-content li {
+            margin-bottom: 0.5rem;
+        }
+        .node-content strong {
+            color: #075985; /* Darker blue for emphasis */
+            font-weight: 600;
+        }
+        .quote {
+            background-color: #eef2ff; /* Light indigo background */
+            border-left: 4px solid #6366f1; /* Indigo border */
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-style: italic;
+            color: #4338ca; /* Darker indigo text */
+        }
+        .quote p {
+            margin-bottom: 0.5rem;
+        }
+        .quote cite {
+            display: block;
+            text-align: right;
+            font-style: normal;
+            font-weight: 600;
+            color: #4f46e5;
+            margin-top: 0.5rem;
+        }
+        .arrow {
+            transition: transform 0.3s ease;
+        }
+        .node.open .arrow {
+            transform: rotate(90deg);
+        }
+        .main-title {
+            color: #1e3a8a; /* Deep blue */
+            border-bottom: 2px solid #93c5fd; /* Light blue underline */
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+         /* Responsive adjustments */
+        @media (max-width: 1024px) {
+             .main-container {
+                flex-direction: column;
+             }
+             .sidebar {
+                width: 100%;
+                height: auto; /* Auto height for sidebar */
+                position: static; /* Remove sticky positioning */
+                border-right: none;
+                border-bottom: 1px solid #cbd5e1;
+             }
+             .content-area {
+                 max-height: none; /* Remove max-height for content */
+                 padding: 1.5rem;
+             }
+        }
+         @media (max-width: 768px) {
+            .content-area {
+                padding: 1rem;
+            }
+            .volume-title {
+                font-size: 1.5rem;
+            }
+             .node-title {
+                font-size: 1.1rem;
+            }
+            .node {
+                 padding: 0.8rem 1.2rem;
+            }
+             .main-title {
+                font-size: 1.75rem;
+             }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="main-container">
+        <!-- Sidebar / Table of Contents -->
+        <aside class="sidebar">
+            <h2>Mục Lục</h2>
+            <nav id="toc">
+                <a href="#volume-1">Tập 1: Các Vấn Đề Cá Nhân</a>
+                <a href="#volume-2">Tập 2: Các Vấn Đề Toàn Cầu</a>
+                <a href="#volume-3">Tập 3: Các Chân Lý Vũ Trụ</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <h1 class="text-3xl md:text-4xl font-bold main-title">Đối Thoại Với Thượng Đế: Khám Phá Chi Tiết</h1>
+            <p class="text-center text-gray-600 mb-8 text-sm md:text-base">Nhấp vào từng mục để khám phá sâu hơn những khái niệm quan trọng và đột phá từ bộ sách.</p>
+
+            <!-- Volume 1 Section -->
+            <section id="volume-1" class="volume-section">
+                <h2 class="volume-title">Tập 1: Tập trung vào Các Vấn Đề Cá Nhân</h2>
+
+                <div class="node">
+                    <div class="node-title">
+                        <span>Bản Chất Của Thượng Đế & Giao Tiếp</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Thượng Đế không phải là một thực thể xa vời, hay phán xét như nhiều tôn giáo mô tả. Ngài là Tình Yêu Vô Điều Kiện, là nguồn gốc của mọi sự tồn tại, và là một Quá Trình sáng tạo không ngừng nghỉ.</p>
+                        <ul>
+                            <li><strong>Giao tiếp đa dạng:</strong> Thượng Đế giao tiếp qua Cảm Xúc (ngôn ngữ linh hồn), Suy Nghĩ (hình ảnh), Kinh Nghiệm (mạnh mẽ nhất), và cuối cùng là Lời Nói (dễ gây hiểu lầm nhất).</li>
+                            <li><strong>Ai cũng có thể nghe:</strong> Vấn đề không phải Thượng Đế nói với ai, mà là ai chịu lắng nghe. Thông điệp cao cả nhất luôn chứa đựng Niềm Vui, Chân Lý và Tình Yêu.</li>
+                            <li><strong>Không có "Nên" và "Không Nên":</strong> Thượng Đế không đặt ra quy tắc đúng/sai. Bạn có Tự Do Ý Chí hoàn toàn để lựa chọn và trải nghiệm hậu quả, qua đó tái tạo chính mình.</li>
+                        </ul>
+                        <blockquote class="quote">
+                            <p>"Tư Tưởng Cao Cả nhất, Ngôn Từ Sáng Sủa nhất, Xúc Cảm Vĩ Đại nhất của các con đến từ Ta. Bất cứ gì kém hơn đến từ những nguồn khác."</p>
+                            <cite>Tập 1</cite>
+                        </blockquote>
+                         <blockquote class="quote">
+                            <p>"Ta nói chuyện với mọi người và bất kỳ lúc nào. Vấn đề chính yếu không phải Ta nói với ai mà chính là ai nghe Ta."</p>
+                            <cite>Tập 1</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                <div class="node">
+                    <div class="node-title">
+                        <span>Bản Chất Của Cuộc Sống & Sáng Tạo</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Cuộc sống không phải trường học để học bài học, mà là một quá trình Sáng Tạo. Bạn đến đây để nhớ lại và tái tạo Bạn Là Ai, dựa trên những gì bạn đã biết ở cấp độ linh hồn.</p>
+                        <ul>
+                            <li><strong>Sáng Tạo Thực Tại:</strong> Bạn dùng Tư Tưởng, Lời Nói và Hành Động để tạo ra thực tại của mình. Niềm tin ("Biết") là yếu tố cốt lõi. Suy nghĩ đỡ đầu (Tình Yêu hoặc Sợ Hãi) định hình mọi thứ.</li>
+                            <li><strong>Luật Hấp Dẫn:</strong> Bạn thu hút những gì bạn sợ cũng như những gì bạn yêu. Tư tưởng tiêu cực tạo ra trải nghiệm tiêu cực. Tư tưởng tích cực, lòng biết ơn (ngay cả trước khi nhận được) tạo ra trải nghiệm tích cực.</li>
+                            <li><strong>Tương Đối Tính:</strong> Mọi thứ tồn tại trong mối tương quan. Bạn không thể biết "cao" nếu không có "thấp", biết "tốt" nếu không có trải nghiệm (hoặc nhận thức về) "xấu". Mục đích là để định nghĩa bản thân qua sự lựa chọn.</li>
+                            <li><strong>Không có Thất Bại:</strong> Chỉ có kết quả. Mọi trải nghiệm là cơ hội để quyết định Bạn Là Ai và Bạn Muốn Trở Thành Ai.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Cái bí mật thâm sâu nhất: Đời sống không phải là một tiến trình khám phá nhưng là một tiến trình sáng tạo. Các con không khám phá mình mà các con tự sáng tạo mình mới."</p>
+                             <cite>Tập 1</cite>
+                         </blockquote>
+                         <blockquote class="quote">
+                            <p>"Tất cả hành động của con người đều phát xuất từ hai cảm xúc Sợ Hãi hay Yêu Thương."</p>
+                            <cite>Tập 1</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                <div class="node">
+                    <div class="node-title">
+                        <span>Bạn Là Ai & Mục Đích Linh Hồn</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Bạn là một phần của Thượng Đế, mang bản chất thần thánh, là một thực thể Ba Ngôi: Thân Xác, Tâm Trí, Linh Hồn. Bạn hoàn hảo như bạn vốn là.</p>
+                        <ul>
+                            <li><strong>Mục đích duy nhất:</strong> Trải nghiệm và biểu lộ phiên bản huy hoàng nhất của chính bạn. Linh hồn khao khát trải nghiệm (không chỉ biết) Tình Yêu Tuyệt Đối.</li>
+                            <li><strong>Tình Yêu và Sợ Hãi:</strong> Đây là hai cực của vũ trụ tương đối. Mọi lựa chọn đều xuất phát từ một trong hai. Chọn Tình Yêu luôn dẫn đến sự mở rộng, phát triển và chữa lành.</li>
+                            <li><strong>Không có Tội Lỗi Nguyên Thủy:</strong> Bạn không sinh ra trong tội lỗi. Câu chuyện Adam & Eva là ẩn dụ về việc bước vào thế giới tương đối để có thể trải nghiệm sự lựa chọn và định nghĩa bản thân.</li>
+                            <li><strong>Mô hình Là Gì - Làm Gì - Có Gì (Be-Do-Have):</strong> Hãy bắt đầu bằng việc "Là" (hạnh phúc, yêu thương, đủ đầy), rồi "Làm" những việc xuất phát từ trạng thái đó, và bạn sẽ tự nhiên "Có" những gì tương ứng.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Các con là Chân, Thiện, Mỹ. Các con thật sự là tha thứ, an bình, ánh sáng, sức mạnh, khoan dung, kiên nhẫn, can đảm..."</p>
+                             <cite>Tập 1</cite>
+                         </blockquote>
+                    </div>
+                </div>
+
+                 <div class="node">
+                    <div class="node-title">
+                        <span>Các Mối Quan Hệ Cá Nhân</span>
+                         <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Mục đích của các mối quan hệ không phải để tìm kiếm người khác lấp đầy khoảng trống của bạn, mà là để bạn có cơ hội quyết định và thể hiện Bạn Là Ai.</p>
+                        <ul>
+                             <li><strong>Tập trung vào Bản Thân (theo nghĩa cao cả):</strong> Câu hỏi quan trọng là "Tôi Là Ai và Tôi muốn Là Ai trong mối quan hệ này?". Hãy trung thực với cảm xúc của mình.</li>
+                             <li><strong>Yêu Bản Ngã trước tiên:</strong> Để yêu người khác, bạn phải yêu chính mình.</li>
+                             <li><strong>Không Nghĩa Vụ, Chỉ Cơ Hội:</strong> Tình yêu đích thực là tự do, không ràng buộc. Lời hứa nên là lựa chọn tự do mỗi ngày.</li>
+                             <li><strong>Câu hỏi duy nhất: "Tình Yêu Sẽ Làm Gì Bây Giờ?":</strong> Đây là kim chỉ nam trong mọi thử thách, bao gồm cả việc yêu thương chính mình.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Mục đích của giao tiếp là đưa ra bản ngã con người của mình chớ không phải phần nào của người khác để các con chiếm giữ."</p>
+                            <cite>Tập 1</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+
+                 <div class="node">
+                    <div class="node-title">
+                        <span>Tiền Bạc, Sức Khỏe & Công Việc</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                         <p>Những vấn đề này thường bắt nguồn từ những niềm tin sai lầm và tư tưởng tiêu cực.</p>
+                        <ul>
+                             <li><strong>Tiền bạc:</strong> Niềm tin "tiền bạc là xấu" hoặc "không đủ" tạo ra sự thiếu thốn. Hãy thay đổi tư tưởng, biết ơn những gì đang có, và hành động như thể bạn đã đủ đầy.</li>
+                             <li><strong>Sức khỏe:</strong> Bệnh tật thường do tự tạo ra (qua lo lắng, sợ hãi, căm thù, lối sống không lành mạnh). Hãy thay đổi tư tưởng tiêu cực, chăm sóc cơ thể như một ngôi đền thiêng liêng.</li>
+                             <li><strong>Công việc:</strong> Đừng chỉ "kiếm sống", hãy "làm một cuộc sống". Hãy tìm cách thể hiện Bạn Là Ai qua công việc. Thành công vật chất sẽ đến như một hệ quả khi bạn sống đúng với bản chất của mình (Là Gì), thay vì chỉ tập trung vào Làm Gì.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Những vị chân sư là những người đã chọn lựa để 'làm một đời sống' chớ không phải là chuyện 'kiếm cơm'."</p>
+                             <cite>Tập 1</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+
+            </section>
+
+            <!-- Volume 2 Section -->
+            <section id="volume-2" class="volume-section">
+                <h2 class="volume-title">Tập 2: Mở Rộng Ra Các Vấn Đề Toàn Cầu</h2>
+
+                <div class="node">
+                    <div class="node-title">
+                        <span>Thời Gian, Không Gian & Tương Đối Tính</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Tập 2 đi sâu hơn vào bản chất của thực tại vật lý và cách chúng ta trải nghiệm nó.</p>
+                        <ul>
+                            <li><strong>Thời gian là cấu trúc nhận thức:</strong> Không có quá khứ hay tương lai theo nghĩa tuyến tính. Mọi thứ xảy ra đồng thời trong "Khoảnh Khắc Vĩnh Cửu NGAY BÂY GIỜ". Thời gian chỉ là cách chúng ta đo lường chuyển động trong không gian.</li>
+                            <li><strong>Không gian là thời gian hiển thị:</strong> Không gian không trống rỗng mà chứa đầy năng lượng. Vật chất là năng lượng cô đặc. Vũ trụ giãn nở và co lại theo chu kỳ (Hơi thở của Thượng Đế).</li>
+                            <li><strong>Bạn tồn tại ở mọi "thời điểm":</strong> Linh hồn bạn tồn tại đồng thời trên nhiều bình diện của Liên Tục Thời Không. Trải nghiệm "déjà vu" hay "linh cảm" là những nhận thức thoáng qua về điều này.</li>
+                            <li><strong>Tương lai có thể thay đổi:</strong> Vì mọi khả năng đều tồn tại, bạn có thể thay đổi "tương lai" bằng cách thay đổi lựa chọn và nhận thức ở hiện tại.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Thời gian không phải là một cái gì liên tục. Nó là một yếu tố của tương đối tính, nó hiện hữu theo chiều thẳng đứng, chứ không theo chiều ngang."</p>
+                             <cite>Tập 2</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                 <div class="node">
+                    <div class="node-title">
+                        <span>Tính Dục Con Người & Năng Lượng</span>
+                         <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                         <p>Tính dục là một biểu hiện thiêng liêng và mạnh mẽ của năng lượng sống, sự trao đổi năng lượng cộng hưởng (Synergistic Energy eXchange - S.E.X.).</p>
+                        <ul>
+                             <li><strong>Không xấu hổ, tội lỗi:</strong> Yêu thích tình dục, yêu bản thân là điều tự nhiên và cần thiết. Tự thỏa mãn (yêu bản thân) là quan trọng để có thể cho đi.</li>
+                             <li><strong>Vũ điệu năng lượng:</strong> Sự hấp dẫn giữa hai người là sự kéo về "Thân Thể Ở Giữa" - năng lượng hợp nhất của cả hai. Tình dục thể xác là nỗ lực trải nghiệm sự hợp nhất đó.</li>
+                             <li><strong>Ma Trận Năng Lượng & Ý Thức Tập Thể:</strong> Mọi suy nghĩ, cảm xúc tạo ra rung động năng lượng, tương tác trong một trường năng lượng chung (Ma Trận). Ý thức tập thể (tích cực hoặc tiêu cực) có thể tạo ra thực tại vật lý trên quy mô lớn.</li>
+                             <li><strong>Mục đích cao cả:</strong> Tính dục không chỉ để sinh sản mà còn là trải nghiệm sự hợp nhất, sự sáng tạo, niềm vui và biểu lộ tình yêu.</li>
+                             <li><strong>Giáo dục giới tính lành mạnh:</strong> Cần loại bỏ sự xấu hổ, bí mật và dạy trẻ em về tính dục một cách cởi mở, tự nhiên và tôn trọng.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Hãy cho chính con khoái lạc đầy tràn, và con sẽ có khoái lạc đầy tràn để cho người khác."</p>
+                            <cite>Tập 2</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                 <div class="node">
+                    <div class="node-title">
+                        <span>Giáo Dục, Chính Trị & Xã Hội</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Các hệ thống xã hội hiện tại thường dựa trên ảo tưởng về sự tách biệt và nỗi sợ hãi, dẫn đến nhiều vấn đề toàn cầu.</p>
+                        <ul>
+                            <li><strong>Giáo dục cần dạy Trí Tuệ:</strong> Tập trung vào cách tư duy, giải quyết vấn đề, logic và các Khái Niệm Cốt Lõi (Ý Thức, Trung Thực, Trách Nhiệm) thay vì chỉ nhồi nhét sự kiện và quan điểm định sẵn.</li>
+                            <li><strong>Chính trị & Lừa dối:</strong> Nhiều chính phủ hoạt động dựa trên lợi ích riêng và che giấu sự thật khỏi người dân. Sự minh bạch tuyệt đối trong mọi giao dịch (đặc biệt là tiền tệ) là chìa khóa cho công bằng.</li>
+                            <li><strong>Ảo tưởng Tách Biệt & Hậu quả:</strong> Niềm tin sai lầm rằng "mọi người vì mình" và "thích ứng nhất để sinh tồn" là nền tảng của cạnh tranh, bất công, bóc lột và chiến tranh.</li>
+                            <li><strong>Giải pháp Tinh Thần:</strong> Mọi vấn đề xét cho cùng đều là vấn đề tinh thần. Cần một sự chuyển đổi ý thức toàn cầu sang nhận thức "Chúng Ta Là Một" và trách nhiệm tập thể.</li>
+                             <li><strong>Chính quyền Một Thế Giới?:</strong> Đề xuất một cấu trúc toàn cầu hợp nhất, chia sẻ tài nguyên và giải quyết xung đột qua đối thoại (như mô hình Hợp chủng quốc Hoa Kỳ ban đầu) là một giải pháp khả thi.</li>
+                        </ul>
+                        <blockquote class="quote">
+                            <p>"Các con đang dạy cho con cái mình phải nghĩ cái gì, thay vì nghĩ như thế nào."</p>
+                             <cite>Tập 2</cite>
+                        </blockquote>
+                        <blockquote class="quote">
+                            <p>"Sự thiện và công bằng là những vấn đề đạo đức, không phải chính trị."</p>
+                            <cite>Tập 2</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                 <div class="node">
+                    <div class="node-title">
+                        <span>Hitler & "Cái Ác"</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Một trong những phần gây tranh cãi nhất, thách thức quan niệm thiện-ác truyền thống.</p>
+                        <ul>
+                             <li><strong>Không có "Ác" cố hữu:</strong> Chỉ có những hiện tượng khách quan và lựa chọn. "Ác" là phán xét con người gán cho những hành động xuất phát từ ý thức chưa tiến hóa, từ nỗi sợ và ảo tưởng tách biệt.</li>
+                             <li><strong>Hitler lên Thiên Đàng?:</strong> Vì không có địa ngục, và mọi linh hồn đều có cơ hội tiến hóa. Hành động của Hitler là sai lầm của một hữu thể chưa tiến hóa, không đáng bị trừng phạt đời đời mà cần cơ hội sửa sai. Cái chết mà ông gây ra chỉ là sự chuyển đổi hình dạng cho các linh hồn.</li>
+                             <li><strong>Trách Nhiệm Tập Thể:</strong> Hitler không hành động một mình. Ông ta là sản phẩm và được hỗ trợ bởi ý thức tập thể dựa trên sự tách biệt, thượng tôn dân tộc và sợ hãi. Bài học là về trách nhiệm của cả nhân loại.</li>
+                             <li><strong>Mục đích của trải nghiệm tiêu cực:</strong> Những sự kiện như Holocaust là cơ hội để nhân loại nhìn lại chính mình, định nghĩa lại bản thân và lựa chọn một con đường khác, dựa trên sự hợp nhất và tình yêu.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Hitler đi lên thiên đàng vì những lý do này: Không có hỏa ngục... Hành động của hắn là điều mà con thường gọi là sai lầm – hành động của một hữu thể chưa tiến hóa – và các sai lầm thì không thể trừng phạt bằng việc kết tội, nhưng bằng việc cho cơ hội để sửa sai, để tiến hóa."</p>
+                            <cite>Tập 2</cite>
+                         </blockquote>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Volume 3 Section -->
+            <section id="volume-3" class="volume-section">
+                <h2 class="volume-title">Tập 3: Khám Phá Các Chân Lý Vũ Trụ</h2>
+
+                <div class="node">
+                    <div class="node-title">
+                        <span>Bản Chất Của Linh Hồn & Luân Hồi Sâu Hơn</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Tập 3 đi sâu vào bản chất phi vật lý của thực tại và hành trình của linh hồn.</p>
+                        <ul>
+                            <li><strong>Linh hồn bao bọc thể xác:</strong> Thân xác nằm bên trong trường năng lượng của linh hồn (aura), không phải ngược lại.</li>
+                            <li><strong>Chỉ Có Một Linh Hồn:</strong> Về bản chất, chỉ có Một Linh Hồn Duy Nhất (Thượng Đế/Cái Tổng Thể) biểu lộ qua vô số hình dạng và cá thể hóa. Như không khí trong các phòng khác nhau của một ngôi nhà.</li>
+                             <li><strong>Nhiều "Bạn" trong Một Linh Hồn:</strong> Cái mà bạn gọi là linh hồn cá thể thực ra rất lớn, bao bọc hàng trăm, hàng ngàn thể xác khác nhau trong các "thời điểm" khác nhau (quá khứ, hiện tại, tương lai) và thậm chí các dạng sống khác. Đây là gốc rễ của khái niệm "linh hồn đồng hành" và "tiền kiếp".</li>
+                            <li><strong>Tiến Hóa Là Xoay Vòng:</strong> Hành trình của linh hồn không phải đường thẳng mà là xoay vòng trên Bánh Xe Vũ Trụ, trải nghiệm mọi khía cạnh của Cái Một, từ "thấp" đến "cao" và ngược lại, với tự do lựa chọn điểm đến tiếp theo.</li>
+                             <li><strong>Tự Do Ý Chí Sau Khi Chết:</strong> Bạn tiếp tục sáng tạo thực tại của mình sau khi chết dựa trên niềm tin và ý định. Bạn có thể chọn trải nghiệm "thiên đường", "luyện ngục" (do chính bạn tạo ra), học hỏi, dạy dỗ, hoặc quay lại thể xác.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Chỉ có Một Sinh Mệnh Duy Nhất, cho nên, chỉ có Một Linh Hồn Duy Nhất. Và, có rất nhiều linh hồn ở bên trong Linh Hồn Duy Nhất ấy."</p>
+                            <cite>Tập 3</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                 <div class="node">
+                    <div class="node-title">
+                        <span>Thượng Đế Là Một Quá Trình</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Thượng Đế không phải là một thực thể tĩnh tại, mà là một Quá Trình không ngừng nghỉ của sự Sáng Tạo và Trải Nghiệm.</p>
+                        <ul>
+                            <li><strong>Thượng Đế = Sự Sống = Tình Yêu = Biến Đổi:</strong> Chân lý bất biến duy nhất là mọi thứ luôn thay đổi. Thượng Đế là chính sự sống, là quá trình biến đổi không ngừng đó.</li>
+                            <li><strong>Bạn đang tạo ra Thượng Đế:</strong> Thông qua lựa chọn và trải nghiệm của bạn, bạn đang tham gia vào quá trình Thượng Đế tự định nghĩa và tái tạo chính mình.</li>
+                             <li><strong>Tin vào Quá Trình:</strong> Chìa khóa để sống an bình là tin tưởng vào Quá Trình (cuộc sống/Thượng Đế), biết rằng mọi thứ xảy ra đều hoàn hảo cho sự tiến hóa của bạn, ngay cả khi bạn không hiểu. "Buông xả và thành Phật".</li>
+                            <li><strong>Không có gì quan trọng cả (Nothing Matters):</strong> Mọi sự kiện tự nó không có ý nghĩa. Chính bạn gán ý nghĩa cho chúng. Hiểu điều này giúp bạn thoát khỏi đau khổ và trở thành người chủ động tạo ra trải nghiệm.</li>
+                        </ul>
+                        <blockquote class="quote">
+                            <p>"Thượng Đế là một Quá Trình... Ta không phải là kết quả của một quá trình. Tự ta chính là Quá Trình."</p>
+                            <cite>Tập 3</cite>
+                        </blockquote>
+                        <blockquote class="quote">
+                            <p>"Chân lý bất biến duy nhất chính là Thượng Đế luôn luôn biến đổi... Thứ duy nhất chẳng bao giờ thay đổi đó là vạn vật luôn đổi thay."</p>
+                            <cite>Tập 3</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                 <div class="node">
+                    <div class="node-title">
+                        <span>Các Sinh Mệnh Tiến Hóa Cao (HEBs) & Xã Hội Của Họ</span>
+                         <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Có hàng ngàn nền văn minh tiên tiến trong vũ trụ, sống dựa trên nhận thức về sự hợp nhất và chân lý.</p>
+                        <ul>
+                             <li><strong>Nguyên Tắc Cốt Lõi:</strong> "Chúng Ta Là Một" và "Luôn Đầy Đủ". Mọi cấu trúc xã hội đều dựa trên điều này.</li>
+                            <li><strong>Không Sở Hữu, Chỉ Quản Lý:</strong> Không có khái niệm sở hữu cá nhân tài nguyên. Mọi thứ thuộc về tất cả, mỗi người là người quản lý có trách nhiệm.</li>
+                             <li><strong>Chia Sẻ & Không Cạnh Tranh:</strong> Tài nguyên được chia sẻ tự do. Không có cạnh tranh vì không có khái niệm thiếu thốn hay "thắng/thua". Giá trị được đo bằng sự đóng góp cho tập thể.</li>
+                            <li><strong>Không Xấu Hổ, Tội Lỗi, Phán Xét:</strong> Những khái niệm này không tồn tại vì HEBs hiểu rằng mọi hành động đều xuất phát từ mức độ nhận thức hiện tại. Sai lầm được xem là cơ hội học hỏi, không phải để trừng phạt.</li>
+                             <li><strong>Cuộc Sống Đơn Giản & Hòa Hợp:</strong> Sống thành cộng đồng nhỏ, hòa hợp thiên nhiên, không có "chính phủ" hay "luật lệ" phức tạp, chỉ có sự đồng thuận dựa trên Nguyên Tắc Tam Giác (Ý Thức, Trung Thực, Trách Nhiệm).</li>
+                             <li><strong>Giao Tiếp Thần Giao Cách Cảm:</strong> Ngôn ngữ nói ít được sử dụng. Giao tiếp chính qua cảm xúc và ý nghĩ, đảm bảo sự trung thực tuyệt đối.</li>
+                             <li><strong>Bất Tử & Tự Do Lựa Chọn Thể Xác:</strong> HEBs có thể sống trong thể xác rất lâu (thậm chí bất tử) do lối sống hòa hợp và không có cảm xúc tiêu cực hủy hoại. Họ có thể rời bỏ hoặc tạo ra thể xác mới theo ý muốn.</li>
+                        </ul>
+                         <blockquote class="quote">
+                            <p>"Quan sát tường tận. Giao tiếp trung thực. Họ biết được 'cái hoạt động được' và 'cái vốn là như vậy'."</p>
+                             <cite>Tập 3</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+                <div class="node">
+                    <div class="node-title">
+                        <span>Thông Điệp Cuối Cùng & Lời Kêu Gọi</span>
+                        <span class="arrow text-xl">&#9654;</span>
+                    </div>
+                    <div class="node-content">
+                        <p>Bộ sách kết thúc bằng lời khẳng định về bản chất thực sự của con người và lời kêu gọi hành động.</p>
+                        <ul>
+                            <li><strong>Ba Chân Lý Cốt Lõi Cần Nhớ:</strong> 1. Tất Cả Chúng Ta Là Một. 2. Luôn Đầy Đủ. 3. Chúng Ta Chẳng Phải Làm Gì Cả (ngoại trừ "Là" chính mình).</li>
+                            <li><strong>Hãy Là Sự Thay Đổi:</strong> Thay đổi thế giới bắt đầu từ việc thay đổi nhận thức và hành động của chính bạn. Hãy sống như thể ba chân lý trên là thật.</li>
+                            <li><strong>Tạo Ra Thần Thoại Văn Hóa Mới:</strong> Từ bỏ niềm tin vào "bản chất tà ác" và "thích ứng nhất để sinh tồn". Hãy tin vào bản chất tốt đẹp, sự hợp nhất và tình yêu thương bẩm sinh.</li>
+                            <li><strong>Lời Mời Gọi Cuối Cùng:</strong> Hãy nhớ Bạn Là Ai. Hãy là ngọn nguồn tình yêu và ánh sáng. Hãy chia sẻ chân lý. Hãy hàn gắn thế giới.</li>
+                        </ul>
+                        <blockquote class="quote">
+                            <p>"Tôi chẳng cần phải có thứ gì cả, tôi chẳng cần phải làm điều gì cả, tôi chẳng cần phải thành ai hết ngoại trừ chấp nhận chính xác tôi chính là tôi ngay tại lúc này."</p>
+                            <cite>Tập 3</cite>
+                        </blockquote>
+                         <blockquote class="quote">
+                            <p>"Các con của Ta, người đang ở trên Thiên Đường, thiêng liêng là tên của các con. Vương triều của các con đã đến, ước nguyện của các con đã được thực hiện trên trái đất cũng như là trên Thiên Đường..."</p>
+                             <cite>Tập 3 (Lời cầu nguyện được viết lại)</cite>
+                        </blockquote>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Toggle node content visibility
+        const nodes = document.querySelectorAll('.node');
+        nodes.forEach(node => {
+            const title = node.querySelector('.node-title');
+            const content = node.querySelector('.node-content');
+
+            title.addEventListener('click', () => {
+                node.classList.toggle('open');
+                content.style.display = node.classList.contains('open') ? 'block' : 'none';
+            });
+        });
+
+        // Highlight active TOC link based on scroll position (optional but nice)
+        const tocLinks = document.querySelectorAll('#toc a');
+        const sections = document.querySelectorAll('.volume-section');
+        const contentArea = document.querySelector('.content-area');
+
+        function changeActiveLink() {
+            let index = sections.length;
+
+            while(--index && contentArea.scrollTop + 100 < sections[index].offsetTop) {} // Adjust offset as needed
+
+            tocLinks.forEach((link) => link.classList.remove('active'));
+            // Check if index is valid before adding class
+            if (index >= 0 && index < tocLinks.length) {
+                 tocLinks[index].classList.add('active');
+            }
+        }
+        // Initial check and add listener
+        if (tocLinks.length > 0 && sections.length > 0) {
+            changeActiveLink();
+            contentArea.addEventListener('scroll', changeActiveLink);
+        }
+
+    </script>
+
+</body>
+</html>
+
